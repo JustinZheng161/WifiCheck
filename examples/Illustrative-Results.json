@@ -1,0 +1,9 @@
+{
+  "note": "Fabricated example for documentation only; not a measured result.",
+  "version": 1,
+  "records": [
+    {"room":"路由器旁","stage":"调整前","at":0,"p50":3.2,"p90":7.4,"attempts":26,"loss":0,"mbps":72.0,"internet":false,"wan":{}},
+    {"room":"卧室","stage":"调整前","at":60000,"p50":26.4,"p90":122.0,"attempts":25,"loss":2,"mbps":9.2,"internet":false,"wan":{}},
+    {"room":"卧室","stage":"调整后","at":120000,"p50":8.1,"p90":16.4,"attempts":27,"loss":0,"mbps":42.0,"internet":false,"wan":{}}
+  ]
+}
