@@ -1,6 +1,68 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>家庭 Wi-Fi 体检</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><main><header><span class="mark">Wi-Fi CHECK</span><h1>家庭 Wi-Fi 体检</h1><p>同一部手机，在路由器旁测一次，再到常卡的房间测一次。</p></header>
-<section id="pairing" hidden><div><h2>用手机打开</h2><p>手机和电脑接同一个 Wi-Fi。扫码或打开：<a id="phone"></a></p></div><img id="qr" alt="本机局域网地址二维码" width="115" height="115"></section>
-<section><h2>新增一次测量</h2><div class="controls"><label>测量位置<input id="room" maxlength="32" list="rooms" value="路由器旁"><datalist id="rooms"><option>路由器旁</option><option>客厅</option><option>卧室</option><option>书房</option></datalist></label><label>阶段<select id="stage"><option>调整前</option><option>调整后</option></select></label><button id="run">开始测量</button></div><label class="external"><input type="checkbox" id="internet"> 同时测电脑到外网（联系 Google、Cloudflare）</label><p class="small">每次约 20 秒。保持页面在前台，测试期间别走动。外网探测失败不影响本地测量。</p><progress id="progress" max="20" value="0" hidden></progress><p id="status" role="status" aria-live="polite"></p></section>
-<section><h2>对比结果</h2><p class="small">延迟越低、吞吐越高越好。记录留在当前浏览器。</p><p id="finding"></p><div id="results"></div><div class="actions"><button id="export" class="secondary" disabled>导出 JSON</button><button id="clear" class="secondary" disabled>清空记录</button></div></section>
-<footer>局域网数值反映手机到测试电脑的路径，不是 Wi-Fi 物理速率。电脑最好用网线连路由器。外网数值是两站点的 HTTPS 探测时间，不是宽带测速。</footer></main></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>家庭 Wi-Fi 体检</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#measure-title">跳到测量</a>
+<header class="mast">
+  <div class="wrap">
+    <p class="eyebrow">WI-FI CHECK <span>家庭局域网</span></p>
+    <h1>家庭 Wi-Fi 体检</h1>
+    <p>用同一部手机，先测路由器旁，再测经常卡顿的房间。</p>
+  </div>
+</header>
+<main class="wrap">
+  <section id="measure" class="measure panel" aria-labelledby="measure-title">
+    <div class="section-head">
+      <div><p class="step">01 / 开始测量</p><h2 id="measure-title" tabindex="-1">选一个测量位置</h2></div>
+      <p id="readiness" class="chip" data-tone="neutral">正在检查本地连接</p>
+    </div>
+    <p class="helper" id="measure-help">每次约 20 秒。测量时请保持此页在前台，设备不要移动。</p>
+    <p class="helper" id="connection-help">正在获取当前连接方式。</p>
+    <form id="measure-form" aria-describedby="measure-help connection-help">
+      <div class="controls">
+        <label for="room">测量位置
+          <input id="room" maxlength="32" list="rooms" value="路由器旁" required>
+        </label>
+        <datalist id="rooms"><option>路由器旁</option><option>客厅</option><option>卧室</option><option>书房</option></datalist>
+        <label for="stage">测量阶段
+          <select id="stage"><option>调整前</option><option>调整后</option></select>
+        </label>
+        <button id="run" type="submit" disabled>开始测量</button>
+      </div>
+      <details class="options" id="options">
+        <summary>外网探测（可选，默认关闭）</summary>
+        <label class="external" for="internet"><input type="checkbox" id="internet" autocomplete="off">同时测电脑到 Google 和 Cloudflare 的 HTTPS 耗时</label>
+        <p class="helper">外部站点会看到测试电脑的公网出口。外网探测失败不影响本地测量。</p>
+      </details>
+    </form>
+    <div class="run-state" id="run-state" data-tone="neutral">
+      <label class="sr-only" for="progress">本次本地测量进度</label>
+      <progress id="progress" max="20" value="0" hidden></progress>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true">等待本地连接。</p>
+    </div>
+    <aside id="pairing" hidden aria-labelledby="pairing-title">
+      <div><h3 id="pairing-title">用手机打开</h3><p>手机接入电脑所在的同一 Wi-Fi，再扫码或打开地址。</p>
+      <a id="phone"></a><p id="qr-error" hidden>二维码未加载，可直接使用上面的地址。</p></div>
+      <img id="qr" alt="用手机打开此局域网地址的二维码" width="112" height="112">
+    </aside>
+  </section>
+  <section class="panel" aria-labelledby="result-title">
+    <div class="section-head">
+      <div><p class="step">02 / 按原位置复测</p><h2 id="result-title">对比结果</h2></div>
+      <p id="result-count" class="chip" data-tone="neutral">0 条记录</p>
+    </div>
+    <p class="helper">延迟越低、吞吐越高越好。结果只保存在当前浏览器。</p>
+    <p id="finding" class="finding" hidden></p>
+    <div id="results"></div>
+    <div class="actions"><button id="export" class="secondary" type="button" disabled>导出 JSON</button><button id="clear" class="secondary" type="button" disabled>清空记录</button></div>
+  </section>
+  <footer>本地数值反映设备到测试电脑的路径，不是 Wi-Fi 物理速率。测试电脑最好用网线连接路由器。外网探测不是宽带测速。</footer>
+</main>
+</body>
+</html>

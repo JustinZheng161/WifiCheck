@@ -41,10 +41,18 @@ def browser_run(browser, sparse):
             page.goto(url)
             assert page.title().startswith('家庭 Wi-Fi 体检')
             assert not page.locator('#internet').is_checked()
+            page.wait_for_function("document.querySelector('#readiness').textContent === '本机试用'")
+            assert '这次只能测到本机' in page.locator('#connection-help').text_content()
+            assert not page.locator('#pairing').is_visible()
+            page.keyboard.press('Tab')
+            assert page.locator(':focus').text_content() == '跳到测量'
+            page.keyboard.press('Enter')
+            assert page.locator(':focus').get_attribute('id') == 'measure-title'
             assert page.evaluate('median([100,120,260,400])') == 190
             assert page.evaluate('median([100,120,260])') == 120
             page.locator('#room').fill('书房')
-            page.locator('#run').click()
+            page.locator('#room').press('Enter')
+            assert page.locator('#progress').is_visible()
             page.locator('.card h3').wait_for(timeout=28000)
             summary = page.locator('#status').text_content()
             data = page.evaluate("JSON.parse(localStorage.getItem('wifi-check-v1'))")
@@ -56,7 +64,12 @@ def browser_run(browser, sparse):
             if sparse:
                 assert result['downloadSamples'] == 2 < result['downloadAttempts']
                 assert result['mbps'] is None and '未估算吞吐' in summary
+                assert page.locator('.card .chip').text_content() == '最新 · 下载样本不足'
+                assert '未估算' in page.locator('.card dd').nth(2).text_content()
+                assert '暂不进行吞吐对比' in page.locator('#finding').text_content()
             else:
+                assert page.locator('.card .chip').text_content() == '最新 · 已测量'
+                assert 'Mbps' in page.locator('.card dd').nth(2).text_content()
                 assert result['downloadSamples'] == result['downloadAttempts'] >= 3
                 assert result['mbps'] > 0 and '未估算吞吐' not in summary
             with page.expect_download() as download:
